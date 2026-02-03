@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Квест-тур по городам России</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                line-height: 1.6;
+                color: #333;
+                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+                min-height: 100vh;
+            }
+            .container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+            header {
+                text-align: center;
+                padding: 40px 20px;
+                background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                    url("https://images.unsplash.com/photo-1547448415-9eb5b8c7d14e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80");
+                background-size: cover;
+                background-position: center;
+                color: white;
+                border-radius: 10px;
+                margin-bottom: 30px;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+            h1 {
+                font-size: 3rem;
+                margin-bottom: 15px;
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .subtitle {
+                font-size: 1.3rem;
+                max-width: 800px;
+                margin: 0 auto;
+                font-weight: 300;
+            }
+            .intro {
+                text-align: center;
+                margin-bottom: 40px;
+                padding: 20px;
+            }
+            .intro h2 {
+                color: #2c3e50;
+                margin-bottom: 15px;
+                font-size: 2rem;
+            }
+            .intro p {
+                font-size: 1.1rem;
+                max-width: 800px;
+                margin: 0 auto;
+                color: #555;
+            }
+            .cities-section {
+                margin-bottom: 50px;
+            }
+            .cities-section h2 {
+                text-align: center;
+                margin-bottom: 30px;
+                color: #2c3e50;
+                font-size: 2rem;
+            }
+            .cities-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 25px;
+            }
+            .city-card {
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                transition:
+                    transform 0.3s,
+                    box-shadow 0.3s;
+            }
+            .city-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            }
+            .city-content {
+                padding: 20px;
+            }
+            .city-content h3 {
+                margin-bottom: 10px;
+                color: #2c3e50;
+            }
+            .city-content p {
+                color: #666;
+                margin-bottom: 15px;
+                font-size: 0.95rem;
+            }
+            .btn {
+                display: inline-block;
+                background: #3498db;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 5px;
+                text-decoration: none;
+                font-weight: 600;
+                transition: background 0.3s;
+                cursor: pointer;
+                border: none;
+                font-family: inherit;
+            }
+            .btn:hover {
+                background: #2980b9;
+            }
+            ul {
+                list-style: none;
+            }
+            .city-list {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+            .city-list-item {
+                background: white;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                transition:
+                    transform 0.3s,
+                    box-shadow 0.3s;
+            }
+            .city-list-item:hover {
+                transform: translateX(10px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            }
+            .city-list-item a {
+                display: block;
+                padding: 20px;
+                color: #2c3e50;
+                text-decoration: none;
+                font-size: 1.2rem;
+                font-weight: 600;
+                transition: color 0.3s;
+            }
+            .city-list-item a:hover {
+                color: #3498db;
+            }
+
+            .city-page {
+                display: none;
+            }
+            .city-page.active {
+                display: block;
+            }
+            .city-header {
+                text-align: center;
+                margin: 30px 0;
+                padding-bottom: 15px;
+                border-bottom: 3px solid #3498db;
+            }
+            .city-header h1 {
+                color: #2c3e50;
+                font-size: 2.5rem;
+                text-shadow: none;
+            }
+            .city-content-page {
+                background-color: white;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+            .city-content-page h2 {
+                color: #2980b9;
+                margin: 30px 0 20px;
+                padding-bottom: 10px;
+                border-bottom: 2px solid #ecf0f1;
+                font-size: 1.8rem;
+            }
+            .city-content-page p {
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+                text-align: justify;
+            }
+            .city-content-page ul {
+                margin-left: 20px;
+                margin-bottom: 20px;
+            }
+            .city-content-page li {
+                margin-bottom: 15px;
+                padding-left: 5px;
+                list-style-type: disc;
+            }
+            .city-content-page img {
+                display: block;
+                max-width: 100%;
+                height: auto;
+                margin: 20px auto;
+                border-radius: 8px;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+                transition: transform 0.3s ease;
+            }
+            .city-content-page img:hover {
+                transform: scale(1.02);
+            }
+            .image-container {
+                position: relative;
+                margin: 25px 0;
+            }
+            .image-caption {
+                text-align: center;
+                font-style: italic;
+                color: #7f8c8d;
+                margin-top: 8px;
+                font-size: 0.95rem;
+            }
+            .highlight {
+                background-color: #e8f4fc;
+                padding: 2px 5px;
+                border-radius: 3px;
+            }
+            .tour-button {
+                display: block;
+                width: 100%;
+                max-width: 300px;
+                margin: 40px auto 20px;
+                padding: 15px 30px;
+                background-color: #3498db;
+                color: white;
+                text-align: center;
+                text-decoration: none;
+                font-size: 1.2rem;
+                font-weight: 600;
+                border-radius: 8px;
+                border: none;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+            }
+            .tour-button:hover {
+                background-color: #2980b9;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+            }
+            .button-container {
+                text-align: center;
+                padding: 10px 0;
+            }
+
+            .navigation {
+                display: flex;
+                justify-content: center;
+                gap: 15px;
+                margin: 20px 0;
+                flex-wrap: wrap;
+            }
+            .nav-btn {
+                padding: 10px 20px;
+                background: #3498db;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: background 0.3s;
+            }
+            .nav-btn:hover {
+                background: #2980b9;
+            }
+
+            @media (max-width: 768px) {
+                h1 {
+                    font-size: 2.2rem;
+                }
+                .city-header h1 {
+                    font-size: 2rem;
+                }
+                .subtitle {
+                    font-size: 1.1rem;
+                }
+                .cities-grid {
+                    grid-template-columns: 1fr;
+                }
+                .city-list {
+                    padding: 0 15px;
+                }
+                .city-content-page {
+                    padding: 20px;
+                }
+                .city-content-page h2 {
+                    font-size: 1.5rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div id="main-page" class="city-page active">
+                <header>
+                    <h1>Квест-тур по городам России</h1>
+                    <p class="subtitle">
+                        Откройте для себя удивительные маршруты по самым красивым и историческим городам нашей страны
+                    </p>
+                </header>
+
+                <section class="intro">
+                    <h2>Путешествуйте с нами</h2>
+                    <p>
+                        Россия - страна с богатейшей историей, уникальной архитектурой и разнообразной природой.
+                        Выберите город из списка ниже и начните своё путешествие прямо сейчас.
+                    </p>
+                </section>
+
+                <section class="cities-section">
+                    <h2>Города России</h2>
+                    <div class="cities-grid">
+                        <div class="city-card">
+                            <div class="city-content">
+                                <h3>Великий Устюг</h3>
+                                <p>
+                                    Родина Деда Мороза и один из самых атмосферных городов Русского Севера с богатой
+                                    историей и уникальной архитектурой.
+                                </p>
+                                <button class="btn" onclick="showCity('velikiy-ustyug')">Подробнее</button>
+                            </div>
+                        </div>
+                        <div class="city-card">
+                            <div class="city-content">
+                                <h3>Пенза</h3>
+                                <p>
+                                    Город с богатой историей, известный своими музеями, театрами и красивыми парками.
+                                    Основан в 1663 году как крепость на юго-восточной окраине государства.
+                                </p>
+                                <button class="btn" onclick="showCity('penza')">Подробнее</button>
+                            </div>
+                        </div>
+                        <div class="city-card">
+                            <div class="city-content">
+                                <h3>Чита</h3>
+                                <p>
+                                    Столица Забайкальского края, расположенная в Восточной Сибири. Известна своей
+                                    исторической архитектурой и близостью к уникальным природным достопримечательностям.
+                                </p>
+                                <button class="btn" onclick="showCity('chita')">Подробнее</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div id="velikiy-ustyug" class="city-page">
+                <div class="city-content-page">
+                    <div class="city-header">
+                        <h1>Великий Устюг</h1>
+                    </div>
+
+                    <p>
+                        <span class="highlight">Великий Устюг</span> — один из древнейших городов Русского Севера,
+                        расположенный на северо-востоке Вологодской области, в месте слияния рек Сухоны и Юга. Он
+                        известен как «родина Деда Мороза», но его история и культурное наследие выходят далеко за рамки
+                        этого образа.
+                    </p>
+                    <h2>Герб города</h2>
+                    <img
+                        src="images/%D0%93%D0%B5%D1%80%D0%B1%20%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%B3%D0%BE%20%D0%A3%D1%81%D1%82%D1%8E%D0%B3%D0%B0.webp"
+                        width="500" />
+
+                    <h2>История</h2>
+                    <ul>
+                        <li>
+                            Город возник в XII веке как форпост ростово-суздальских князей. Первое упоминание о нём
+                            относится к 1212 году в связи с основанием Михайло-Архангельского монастыря — первого на
+                            Русском Севере. В конце XIV века Великий Устюг окончательно закрепился за Великим княжеством
+                            Московским.
+                        </li>
+                        <li>
+                            В XV–XVI веках город играл важную роль в присоединении к Москве северных земель (югорских,
+                            пермских, вятских, двинских). К середине XVI века благодаря торговому пути по Сухоне и
+                            Северной Двине к Белому морю Великий Устюг стал крупным торговым и ремесленным центром. Иван
+                            IV включил его в число опричных городов, дававших деньги «на государев обиход», и с конца
+                            XVI века город официально стал именоваться Устюгом Великим.
+                        </li>
+                        <li>
+                            В XVII веке город достиг расцвета как часть Северо-Двинского водного пути. Практически вся
+                            внешняя торговля Русского государства осуществлялась через Архангельск по Двине. Однако в
+                            XVIII веке после перемещения торговых путей (в том числе из-за основания Санкт-Петербурга)
+                            Великий Устюг утратил своё торгово-транспортное значение.
+                        </li>
+                        <li>
+                            В XX веке началась работа по восстановлению памятников архитектуры, многие из которых сейчас
+                            включены в список культурного наследия России. Проект «Великий Устюг — родина Деда Мороза»
+                            (1998 год) превратил город в популярное туристическое направление.
+                        </li>
+                    </ul>
+
+                    <h2>Достопримечательности</h2>
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%A1%D0%BE%D0%B1%D0%BE%D1%80%D0%BD%D0%BE%D0%B5%20%D0%B4%D0%B2%D0%BE%D1%80%D0%B8%D1%89%D0%B5.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Соборное дворище</strong> — главный архитектурный комплекс города. Расположен на
+                            набережной Сухоны и включает несколько церквей XVII–XIX веков и хозяйственные здания.
+                            Центральный храм — Успенский собор (1639–1658 гг.), построенный по образцу кремлёвского.
+                            Летом можно подняться на 50-метровую колокольню собора — одну из лучших обзорных точек
+                            города. К комплексу также относятся собор Прокопия Праведного (покровителя города), церковь
+                            Иоанна Устюжского, одноглавая церковь Власия Севастийского и Архиерейский дом XVIII века.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%94%D1%8B%D0%BC%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D0%B0.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Дымковская слобода</strong> — район на правом берегу Сухоны с храмовым ансамблем
+                            XVIII века: церквями Дмитрия Солунского и Сергия Радонежского. Отсюда открывается панорамный
+                            вид на Великий Устюг и Соборное дворище.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%92%D0%BE%D1%82%D1%87%D0%B8%D0%BD%D0%B0%20%D0%94%D0%B5%D0%B4%D0%B0%20%D0%9C%D0%BE%D1%80%D0%BE%D0%B7%D0%B0.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Вотчина Деда Мороза</strong> — тематический парк в 12 километрах от города. Включает
+                            дом Деда Мороза, кузницу, зоосад, тропу сказок, ледник и зимний сад. Зимой здесь можно
+                            покататься на оленях и «ватрушках», посетить новогодние спектакли.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B5-%D0%93%D0%BB%D0%B5%D0%B4%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BC%D0%BE%D0%BD%D0%B0%D1%81%D1%82%D1%8B%D1%80%D1%8C.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Троице-Гледенский монастырь</strong> — один из древнейших на Русском Севере,
+                            расположен в деревне Морозовица в 13 километрах от города. Основан в конце XII века, в XVIII
+                            веке отстроен в камне. Главная достопримечательность — пятиярусный резной иконостас в стиле
+                            барокко в Троицком соборе.
+                        </p>
+                    </div>
+
+                    <h2>Музеи</h2>
+                    <ul>
+                        <li>
+                            <strong>Музей истории и культуры Великого Устюга</strong> (ул. Набережная, 64) расположен в
+                            доме купца Усова. Экспозиция охватывает историю города с XII по XX век, включает
+                            археологические находки, оружие, иконы и изделия местных промыслов.
+                            <p>
+                                Больше узнать о музее можно
+                                <a
+                                    href="https://ustyug-museum.ru/museums/muzey-istorii-i-kultury-velikogo-ustyuga/"
+                                    target="_blank"
+                                    >здесь</a
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей новогодней и рождественской игрушки</strong> (пл. Коммуны, 7) находится в
+                            церкви Жён-Мироносиц. В коллекции — ёлочные украшения разных эпох, включая фигурки из ваты,
+                            шишки-ракеты и белочек на прищепках.
+                            <p>
+                                Больше узнать о музее можно
+                                <a
+                                    href="https://ustyug-museum.ru/museums/muzey-novogodney-i-rozhdestvenskoy-igrushki/"
+                                    target="_blank"
+                                    >здесь</a
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей древнерусского искусства</strong> (Советский пр., 86) расположен в церкви
+                            Вознесения (1648 г.). Здесь представлены шесть иконостасов XVIII века, устюжская иконопись
+                            XV–XVIII веков, лицевое шитьё и редкие книги.
+                            <p>
+                                Больше узнать о музее можно
+                                <a
+                                    href="https://ustyug-museum.ru/museums/muzey-drevnerusskogo-iskusstva/"
+                                    target="_blank"
+                                    >здесь</a
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей этнографии</strong> (ул. Набережная, 66) находится в Никольской церкви.
+                            Экспозиция посвящена культуре, ремёслам и быту устюжан, включает образцы шемогодской
+                            берестяной резьбы, чернения по серебру и других промыслов.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://ustyug-museum.ru/museums/muzey-etnografii/" target="_blank">здесь</a>
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей природы края</strong> (ул. Набережная, 65) расположен во флигеле дома Усова.
+                            Интерактивные экспозиции знакомят с флорой и фауной Вологодской области, а также с
+                            палеонтологическими находками.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://ustyug-museum.ru/museums/muzey-prirody-kraya/" target="_blank"
+                                    >здесь</a
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Депозитарий</strong> (Советский пр., 58) — открытое фондохранилище с коллекцией
+                            изразцов, прялок, изделий из бересты и других экспонатов.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://ustyug-museum.ru/museums/depozitariy/" target="_blank">здесь</a>
+                            </p>
+                        </li>
+                    </ul>
+
+                    <div class="navigation">
+                        <button class="nav-btn" onclick="showMain()">На главную</button>
+                        <button class="nav-btn" onclick="showCity('penza')">Следующий город: Пенза</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="penza" class="city-page">
+                <div class="city-content-page">
+                    <div class="city-header">
+                        <h1>Пенза</h1>
+                    </div>
+
+                    <p>
+                        <span class="highlight">Пенза</span> — город в России, основанный в 1663 году по указу царя
+                        Алексея Михайловича как крепость на юго-восточной окраине Русского государства. Расположен у
+                        слияния рек Пензы и Суры, в пределах Приволжской возвышенности. В 2021 году удостоен почётного
+                        звания «Город трудовой доблести».
+                    </p>
+                    <h2>Герб города</h2>
+                    <img src="images/%D0%93%D0%B5%D1%80%D0%B1%20%D0%9F%D0%B5%D0%BD%D0%B7%D1%8B.png" width="500" />
+
+                    <h2>Краткая история</h2>
+                    <ul>
+                        <li>
+                            В 1670 году Пенза была занята без боя повстанцами во время восстания Разина. В 1680 году
+                            посад и слободы были сожжены ногайцами. В 1708 году по указу Петра I город стал центром
+                            Пензенского уезда Казанской губернии, а с 1719 года — центром Пензенской провинции. В 1780
+                            году Пенза стала центром Пензенского наместничества, а в 1796 году — Пензенской губернии. В
+                            1801 году город вновь стал губернским центром и сохранял этот статус до 1928 года.
+                        </li>
+                        <li>
+                            В 1874 году открылось железнодорожное движение по ветке Моршанск — Сызрань, что
+                            способствовало экономическому развитию. В 1918 году город был захвачен Чехословацким
+                            корпусом во время Гражданской войны, но чехи быстро покинули его. В 1939 году Пенза стала
+                            областным центром.
+                        </li>
+                        <li>
+                            В годы Великой Отечественной войны в город были эвакуированы многие предприятия с запада
+                            страны, что положило начало индустриальному росту. В 1943 году открылся индустриальный
+                            институт (ныне — Пензенский государственный университет).
+                        </li>
+                    </ul>
+
+                    <h2>Достопримечательности</h2>
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9C%D0%BE%D1%81%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0.webp"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Московская улица</strong> — главная пешеходная улица города, появившаяся практически
+                            одновременно с основанием Пензы. Здесь сохранились купеческие особняки, работают кафе и
+                            сувенирные магазины. На променаде есть арт-объекты, например, исполинский градусник высотой
+                            12,5 метров и уличные часы с кукушкой.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9F%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA%20%C2%AB%D0%9F%D0%B5%D0%BD%D0%B7%D1%8F%D0%BA%20%D1%82%D0%BE%D0%BB%D1%81%D1%82%D0%BE%D0%BF%D1%8F%D1%82%D1%8B%D0%B9%C2%BB.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Памятник «Пензяк толстопятый»</strong> — скульптурная композиция на Московской
+                            улице. По легенде, прозвище «пензяк толстопятый» придумал Суворов, потому что
+                            солдаты-пензяки носили носки с двойной пяткой.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9F%D0%B0%D0%BC%D1%8F%D1%82%D0%BD%D0%B8%D0%BA%20%D0%BF%D0%B5%D1%80%D0%B2%D0%BE%D0%BF%D0%BE%D1%81%D0%B5%D0%BB%D0%B5%D0%BD%D1%86%D1%83.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Памятник первопоселенцу</strong> — один из главных символов Пензы. Установлен на
+                            высоком берегу Суры в 1980 году. Бронзовые конь-богатырь и воин-пахарь с копьём и плугом
+                            символизируют первых жителей города, которые осваивали земли и защищали границы государства.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9E%D0%B1%D0%BE%D1%80%D0%BE%D0%BD%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%B2%D0%B0%D0%BB.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Оборонительный вал</strong> — одна из главных достопримечательностей города. Насыпан
+                            более 300 лет назад, сейчас представляет собой крутую горку, покрытую газоном. На валу
+                            установлены колокол и пушка, есть смотровые площадки с видом на город.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9D%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F%20%D0%A1%D1%83%D1%80%D1%8B.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Набережная Суры</strong> — место для прогулок с пляжной зоной, прогулочными
+                            дорожками, светомузыкальными фонтанами и кафе. Протяжённость набережной — около 4,5
+                            километров.
+                        </p>
+                    </div>
+
+                    <h2>Музеи</h2>
+                    <ul>
+                        <li>
+                            <strong>Пензенский государственный краеведческий музей</strong> (Красная улица, 73) —
+                            основан в 1905 году, открыт для посещения в 1911 году. В музее 7 постоянных выставочных
+                            экспозиций, включая естественнонаучные, археологические, этнографические, художественные и
+                            нумизматические коллекции. Есть палеонтологический отдел с окаменелостями и скелетами
+                            древних животных.
+                            <p>Больше узнать о музее можно <a href="https://km-penza.ru/" target="_blank">здесь</a></p>
+                        </li>
+                        <li>
+                            <strong>Пензенская областная картинная галерея имени К. А. Савицкого</strong> (Советская
+                            улица, 3) — один из старейших художественных музеев России. История началась в 1892 году,
+                            когда губернатор Н. Д. Селиверстов подарил городу свою коллекцию живописи. В фондах галереи
+                            более 14 тысяч экспонатов, включая работы Левитана, Репина, Сурикова, Айвазовского и других
+                            художников.
+                            <p>Больше узнать о музее можно <a href="http://penza.gallery/" target="_blank">здесь</a></p>
+                        </li>
+                        <li>
+                            <strong>Центр театрального искусства «Дом Мейерхольда»</strong> (улица Володарского, 59) —
+                            музей и театр, расположенный в деревянном особняке XIX века, где прошли детские и юношеские
+                            годы режиссёра Всеволода Мейерхольда. В музее можно увидеть подлинную мебель семьи
+                            Мейерхольдов, личные вещи режиссёра, фотографии и документы. В «Театре Доктора Дапертутто»
+                            проходят экспериментальные спектакли.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://dommeyerholda.ru/" target="_blank">здесь</a>
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей народного творчества</strong> (улица Куйбышева, 45) — расположен в старинной
+                            купеческой усадьбе с резным декором, затейливыми наличниками и ажурным крыльцом. Экспозиция
+                            занимает 6 залов и представляет народные промыслы Пензенской губернии: резьбу по дереву,
+                            вышивку, традиционные игрушки.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://km-penza.ru/nashi-muzei/muzej-narodnogo-tvorchestva/" target="_blank"
+                                    >здесь</a
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей одной картины имени Г. В. Мясникова</strong> (улица Кирова, 11) — уникальный
+                            художественный музей, где в течение 45 минут гостям показывают видеофильм о художнике и
+                            эпохе создания картины, которая заявлена в афише.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="http://penza.gallery/o-muzee/filialy/muzej-odnoj-kartiny.html" target="_blank"
+                                    >здесь</a
+                                >
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей-заповедник «Тарханы»</strong> (село Лермонтово, улица Бугор, 1/1) — находится
+                            в усадьбе, где прошли детские и юношеские годы Михаила Лермонтова. Здесь воссоздана
+                            атмосфера, в которой формировалась личность поэта.
+                            <p>Больше узнать о музее можно <a href="https://tarhany.ru/" target="_blank">здесь</a></p>
+                        </li>
+                    </ul>
+
+                    <div class="navigation">
+                        <button class="nav-btn" onclick="showMain()">На главную</button>
+                        <button class="nav-btn" onclick="showCity('velikiy-ustyug')">
+                            Предыдущий город: Великий Устюг
+                        </button>
+                        <button class="nav-btn" onclick="showCity('chita')">Следующий город: Чита</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chita" class="city-page">
+                <div class="city-content-page">
+                    <div class="city-header">
+                        <h1>Чита</h1>
+                    </div>
+
+                    <p>
+                        <span class="highlight">Чита</span> — административный центр Забайкальского края, город с
+                        богатой историей и культурным наследием. В 2021 году ему было присвоено звание «Город трудовой
+                        доблести».
+                    </p>
+                    <h2>Герб города</h2>
+                    <img src="images/%D0%93%D0%B5%D1%80%D0%B1%20%D0%A7%D0%B8%D1%82%D1%8B.png" width="500" />
+
+                    <h2>История</h2>
+                    <ul>
+                        <li>
+                            Основание Читы связывают с именем Петра Бекетова, который в 1653 году заложил на берегу реки
+                            Читы Государево Ингодинское зимовье. Первое постоянное поселение появилось после 1675 года.
+                            В 1701 году Читинская слобода впервые упоминается в «Ведомости сибирских городов». В 1827
+                            году сюда были сосланы декабристы, что оказало значительное влияние на развитие города.
+                        </li>
+                        <li>
+                            Статус города Чита получила в 1851 году, когда стала центром Забайкальской области.
+                            Настоящий расцвет начался в конце XIX века после строительства Транссибирской магистрали:
+                            город превратился в важный транспортный узел и промышленный центр. В 1900 году через Читу
+                            прошла железная дорога, и она стала крупнейшим транспортным узлом Забайкалья.
+                        </li>
+                        <li>
+                            В период с 1920 по 1922 год Чита была столицей Дальневосточной республики, а с 1937 года —
+                            центром Читинской области. С 2008 года — административный центр Забайкальского края.
+                        </li>
+                    </ul>
+
+                    <h2>Достопримечательности</h2>
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C%20%D0%B4%D0%B5%D0%BA%D0%B0%D0%B1%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%B2%20(%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE-%D0%90%D1%80%D1%85%D0%B0%D0%BD%D0%B3%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%B0%D1%8F%20%D1%86%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C).jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Церковь декабристов (Михайло-Архангельская церковь)</strong> — самое старое
+                            сохранившееся здание в городе, построено в 1776 году. В 1827–1830 годах сюда ходили на
+                            службы сосланные декабристы. В здании церкви работает музей, где хранятся письма, книги,
+                            оружие и другие вещи революционеров.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BA%D0%B0%D1%84%D0%B5%D0%B4%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BE%D0%B1%D0%BE%D1%80.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Казанский кафедральный собор</strong> — визитная карточка города, один из самых
+                            больших соборов в Сибири и на Дальнем Востоке. Построен в старинном русском стиле, внутри
+                            находятся известные святыни, включая мощи Варлаама Чикойского.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%A2%D0%B8%D1%82%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%20%D1%81%D0%BE%D0%BF%D0%BA%D0%B0.JPG"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Титовская сопка</strong> — потухший вулкан, геологический и археологический
+                            памятник. На скалах сохранились рисунки от эпохи бронзы до средневековья, на склонах
+                            обнаружены следы древних поселений и захоронения с предметами из золота и серебра. На сопке
+                            снималась сцена из фильма «Даурия».
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%A8%D1%83%D0%BC%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Шумовский дворец</strong> — роскошный особняк в стиле сибирского модерна,
+                            построенный в начале XX века по заказу купцов Шумовых, разбогатевших на добыче золота. Это
+                            единственный в Чите купеческий дворец, переживший революцию. Внутри сохранились дубовые
+                            паркеты и мраморные камины.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%A7%D0%B8%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D0%B4%D0%B0%D1%86%D0%B0%D0%BD%20%C2%AB%D0%94%D0%B0%D0%BC%D0%B1%D0%B0%20%D0%91%D1%80%D0%B0%D0%B9%D0%B1%D1%83%D0%BD%D0%BB%D0%B8%D0%BD%D0%B3%C2%BB.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Читинский дацан «Дамба Брайбунлинг»</strong> — действующий буддийский храм, открытый
+                            для туристов. Здесь можно посетить утренние службы, покрутить молитвенные барабаны и узнать
+                            о традиции забайкальских бурят.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9F%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C%20%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Площадь Ленина</strong> — центральная площадь города, где проводятся праздничные
+                            концерты, выставки и фестивали. В четырёх углах площади расположены колонны с табличками, на
+                            которых отмечены значимые события региона.
+                        </p>
+                    </div>
+
+                    <div class="image-container">
+                        <img
+                            src="images/%D0%9E%D0%B7%D0%B5%D1%80%D0%BE%20%D0%9A%D0%B5%D0%BD%D0%BE%D0%BD.jpg"
+                            width="500" />
+                        <p class="image-caption">
+                            <strong>Озеро Кенон</strong> — популярное место для отдыха. Летом здесь купаются, зимой
+                            катаются на коньках, а в любое время года рыбачат.
+                        </p>
+                    </div>
+
+                    <h2>Музеи</h2>
+                    <ul>
+                        <li>
+                            <strong>Краеведческий музей имени А. К. Кузнецова</strong> — один из старейших музеев Сибири
+                            и Дальнего Востока. В коллекции — окаменелости динозавров, мумии древних воинов, золотые
+                            слитки и вещи декабристов. Адрес: ул. Бабушкина, 113.
+                            <p>Больше узнать о музее можно <a href="https://museums75.ru/" target="_blank">здесь</a></p>
+                        </li>
+                        <li>
+                            <strong>Музей декабристов</strong> — филиал краеведческого музея, расположен в здании
+                            церкви. Экспозиция посвящена истории декабристов в Чите. Адрес: ул. Декабристов, 3Б.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://museums75.ru/decembrists-museum" target="_blank">здесь</a>
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Забайкальский краевой художественный музей</strong> — музей изобразительного
+                            искусства с коллекцией работ местных и сибирских мастеров. Адрес: ул. Чкалова, 120А.
+                            <p>Больше узнать о музее можно <a href="https://mvcchita.ru/" target="_blank">здесь</a></p>
+                        </li>
+                        <li>
+                            <strong>Военно-исторический музей Забайкальского края</strong> — экспозиция, посвящённая
+                            военной истории региона. Адрес: ул. Ленина, 88.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://domoficerov.com/Muzej.html" target="_blank">здесь</a>
+                            </p>
+                        </li>
+                        <li>
+                            <strong>Музей археологии Забайкалья</strong> — коллекция археологических находок, включая
+                            реконструкции лиц первых жителей края по найденным черепам. Адрес: ул. Чкалова, 140.
+                            <p>
+                                Больше узнать о музее можно
+                                <a href="https://visit-zabaikal.ru/arheologiya" target="_blank">здесь</a>
+                            </p>
+                        </li>
+                    </ul>
+
+                    <div class="navigation">
+                        <button class="nav-btn" onclick="showMain()">На главную</button>
+                        <button class="nav-btn" onclick="showCity('penza')">Предыдущий город: Пенза</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function showMain() {
+                const pages = document.querySelectorAll(".city-page");
+                pages.forEach((page) => {
+                    page.classList.remove("active");
+                });
+
+                document.getElementById("main-page").classList.add("active");
+
+                window.scrollTo(0, 0);
+            }
+
+            function showCity(cityId) {
+                const pages = document.querySelectorAll(".city-page");
+                pages.forEach((page) => {
+                    page.classList.remove("active");
+                });
+
+                document.getElementById(cityId).classList.add("active");
+
+                window.scrollTo(0, 0);
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const hash = window.location.hash.substring(1);
+                if (hash && document.getElementById(hash)) {
+                    showCity(hash);
+                } else {
+                    showMain();
+                }
+            });
+        </script>
+    </body>
+</html>
